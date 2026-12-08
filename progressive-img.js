@@ -38,7 +38,7 @@ class ProgressiveImg extends HTMLElement {
       'alt',
       'load-strategy',
       'placeholder-load-strategy',
-      'placeholder-fetch-priority',
+      'placeholder-fetchpriority',
       'final-fetchpriority',
       'intersection-margin',
       'placeholder-intersection-margin',

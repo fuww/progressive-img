@@ -45,17 +45,20 @@ images, so nothing is requested twice.
     load-strategy="instant"
     placeholder-load-strategy="instant">
   <img slot="placeholder" src="my-placeholder.jpg" alt="...">
-  <img slot="final" src="..." srcset="..." sizes="..." alt="..." fetchpriority="high">
+  <img slot="final" src="..." srcset="..." sizes="..." alt="..." fetchpriority="high" width="..." height="...">
 </progressive-img>
 ```
 
-Slot only images that load `instant`. A slotted final image stays visible
-on top of the placeholder while it loads, and a slotted image without `src`
-shows its alt text, so leave an `on-visible` element empty.
+Slot only images that load `instant`. A slotted image without `src` shows
+its alt text, so leave an `on-visible` element empty.
 
-Until the element is defined, the page styles the slotted images. This
-shows the blurred placeholder with the final image on top of it, the same
-as the element does after it is defined:
+The slotted final image sets the size of the element, and the placeholder
+fills that box behind it. Give the final image `width` and `height`, so the
+box has its size before any image loads. The final image stays visible on
+top of the placeholder while it loads.
+
+Until the element is defined, the page styles the slotted images the same
+way:
 
 ```css
 progressive-img:not(:defined) {
@@ -71,12 +74,14 @@ progressive-img:not(:defined) > img {
 }
 
 progressive-img:not(:defined) > [slot="placeholder"] {
+  position: absolute;
+  inset: 0;
+  height: 100%;
   filter: blur(10px) saturate(1.2);
 }
 
 progressive-img:not(:defined) > [slot="final"] {
-  position: absolute;
-  inset: 0;
+  position: relative;
 }
 ```
 

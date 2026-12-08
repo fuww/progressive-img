@@ -51,23 +51,31 @@
     display: none;
   }
 
-  .final,
-  ::slotted([slot="final"]) {
+  .final {
     position: absolute;
+    display: none;
     left: 0;
     right: 0;
     top: 0;
     bottom: 0;
   }
 
-  .final {
-    display: none;
-  }
-
-  [loaded] .final,
-  [loaded] ::slotted([slot="final"]) {
+  [loaded] .final {
     position: static;
     display: block;
+  }
+
+  ::slotted([slot="placeholder"]) {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    height: 100%;
+  }
+
+  ::slotted([slot="final"]) {
+    position: relative;
   }
 
 </style>

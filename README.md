@@ -26,6 +26,59 @@ display a blurred placeholder and load src/srcset after being clicked.
 </progressive-img>
 ```
 
+## Rendering before the script loads
+
+Without its script, an empty &lt;progressive-img&gt; shows nothing. To show the
+images from server-rendered HTML, put them inside the element as `<img>`
+children with `slot="placeholder"` and `slot="final"`. Give them the same
+values as the element's attributes. The browser renders them until the
+element is defined, and the element then uses them instead of its own
+images, so nothing is requested twice.
+
+```html
+<progressive-img
+    src="..."
+    srcset="..."
+    sizes="..."
+    alt="..."
+    placeholder="my-placeholder.jpg"
+    load-strategy="instant"
+    placeholder-load-strategy="instant">
+  <img slot="placeholder" src="my-placeholder.jpg" alt="...">
+  <img slot="final" src="..." srcset="..." sizes="..." alt="..." fetchpriority="high">
+</progressive-img>
+```
+
+Slot only images that load `instant`. A slotted image without `src` shows
+its alt text until the element is defined, so leave an `on-visible` element
+empty.
+
+Until the element is defined, the page styles the slotted images. This
+shows the blurred placeholder with the final image on top of it:
+
+```css
+progressive-img:not(:defined) {
+  display: block;
+  position: relative;
+  overflow: hidden;
+}
+
+progressive-img:not(:defined) > img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+progressive-img:not(:defined) > [slot="placeholder"] {
+  filter: blur(10px) saturate(1.2);
+}
+
+progressive-img:not(:defined) > [slot="final"] {
+  position: absolute;
+  inset: 0;
+}
+```
+
 ## Load strategy
 
 ```html

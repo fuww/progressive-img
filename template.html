@@ -15,7 +15,8 @@
     height: var(--img-height);
   }
 
-  img {
+  img,
+  ::slotted(img) {
     display: block;
     width: var(--img-width);
     object-fit: var(--img-object-fit);
@@ -38,17 +39,20 @@
     }
   }
 
-  img.placeholder:not([failed]) {
+  .placeholder:not([failed]),
+  ::slotted([slot="placeholder"]:not([failed])) {
     filter: var(--placeholder-filter);
     animation: breathe 2s infinite;
   }
 
-  [loaded] .placeholder {
+  [loaded] .placeholder,
+  [loaded] ::slotted([slot="placeholder"]) {
     position: absolute;
     display: none;
   }
 
-  img.final {
+  .final,
+  ::slotted([slot="final"]) {
     position: absolute;
     display: none;
     left: 0;
@@ -57,7 +61,8 @@
     bottom: 0;
   }
 
-  [loaded] .final {
+  [loaded] .final,
+  [loaded] ::slotted([slot="final"]) {
     position: static;
     display: block;
   }
@@ -65,6 +70,6 @@
 </style>
 
 <div class="container">
-    <img class="placeholder">
-    <img class="final">
+    <slot name="placeholder"><img class="placeholder"></slot>
+    <slot name="final"><img class="final"></slot>
 </div>

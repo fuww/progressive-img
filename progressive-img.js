@@ -5,6 +5,10 @@ const template = document.createElement('template');
 template.innerHTML = templateContent;
 
 const setOrRemoveAttribute = (element, attribute, value) => {
+  if (element.getAttribute(attribute) === value) {
+    return;
+  }
+
   if (typeof value === 'string') {
     element.setAttribute(attribute, value);
   } else {
@@ -43,6 +47,61 @@ class ProgressiveImg extends HTMLElement {
       'intersection-margin',
       'placeholder-intersection-margin',
     ];
+  }
+
+  findImage(slotName) {
+    const slot = this.shadowRoot.querySelector(`slot[name="${slotName}"]`);
+    return slot.assignedElements()[0] ?? slot.firstElementChild;
+  }
+
+  findImages() {
+    this.#placeholderImage = this.findImage('placeholder');
+    this.#finalImage = this.findImage('final');
+  }
+
+  onLoad(event) {
+    if (event.target === this.#finalImage) {
+      this.finalLoaded();
+    }
+  }
+
+  onImageError(event) {
+    if (event.target === this.#placeholderImage) {
+      this.onPlaceholderError();
+    } else if (event.target === this.#finalImage) {
+      this.onError();
+    }
+  }
+
+  onSlotChange() {
+    this.findImages();
+    if (this.#initialized) {
+      this.reset();
+    }
+  }
+
+  markFinishedImages() {
+    if (this.#finalImage.complete && this.#finalImage.naturalWidth > 0) {
+      this.finalLoaded();
+    }
+
+    const placeholderFailed = this.#placeholderImage.complete
+      && this.#placeholderImage.hasAttribute('src')
+      && this.#placeholderImage.naturalWidth === 0;
+    if (placeholderFailed) {
+      this.onPlaceholderError();
+    }
+  }
+
+  // The element's attribute wins, then a fetchpriority already on the image
+  // (e.g. server-rendered), then the default.
+  applyFetchPriority(image, attribute, defaultValue) {
+    const value = this.getAttribute(attribute);
+    if (value) {
+      image.setAttribute('fetchpriority', value);
+    } else if (!image.hasAttribute('fetchpriority')) {
+      image.setAttribute('fetchpriority', defaultValue);
+    }
   }
 
   finalLoaded() {
@@ -134,13 +193,14 @@ class ProgressiveImg extends HTMLElement {
 
     setOrRemoveAttribute(this.#finalImage, 'sizes', this.getAttribute('sizes'));
 
-    this.#placeholderImage.setAttribute('fetchpriority', this.getAttribute('placeholder-fetchpriority') || 'high');
-    this.#finalImage.setAttribute('fetchpriority', this.getAttribute('final-fetchpriority') || 'low');
+    this.applyFetchPriority(this.#placeholderImage, 'placeholder-fetchpriority', 'high');
+    this.applyFetchPriority(this.#finalImage, 'final-fetchpriority', 'low');
 
     this.#placeholderImage.removeAttribute('failed');
     this.#container.removeAttribute('loaded');
 
     this.loadImages();
+    this.markFinishedImages();
   }
 
   constructor() {
@@ -151,16 +211,13 @@ class ProgressiveImg extends HTMLElement {
 
     this.#container = this.shadowRoot.querySelector('.container');
     this.#container.addEventListener('click', this.loadLarge.bind(this));
-
-    this.#placeholderImage = this.shadowRoot.querySelector('.placeholder');
-    this.#placeholderImage.addEventListener('error', this.onPlaceholderError.bind(this));
-
-    this.#finalImage = this.shadowRoot.querySelector('.final');
-    this.#finalImage.addEventListener('error', this.onError.bind(this));
-    this.#finalImage.addEventListener('load', this.finalLoaded.bind(this));
+    this.#container.addEventListener('load', this.onLoad.bind(this), true);
+    this.#container.addEventListener('error', this.onImageError.bind(this), true);
+    this.#container.addEventListener('slotchange', this.onSlotChange.bind(this));
   }
 
   connectedCallback() {
+    this.findImages();
     this.#initialized = true;
     this.reset();
   }

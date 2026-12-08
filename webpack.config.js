@@ -15,9 +15,7 @@ module.exports = {
           options: {
             presets: [['@babel/preset-env',
               {
-                targets: { esmodules: true },
-                useBuiltIns: 'usage',
-                corejs: 3,
+                targets: 'supports custom-elementsv1 and supports shadowdomv1',
               },
             ]],
           },

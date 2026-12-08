@@ -96,12 +96,11 @@ class ProgressiveImg extends HTMLElement {
   // The element's attribute wins, then a fetchpriority already on the image
   // (e.g. server-rendered), then the default.
   applyFetchPriority(image, attribute, defaultValue) {
-    const value = this.getAttribute(attribute);
-    if (value) {
-      image.setAttribute('fetchpriority', value);
-    } else if (!image.hasAttribute('fetchpriority')) {
-      image.setAttribute('fetchpriority', defaultValue);
-    }
+    const value = this.getAttribute(attribute)
+      || (image.hasAttribute('fetchpriority')
+        ? image.getAttribute('fetchpriority')
+        : defaultValue);
+    setOrRemoveAttribute(image, 'fetchpriority', value);
   }
 
   finalLoaded() {

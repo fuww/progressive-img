@@ -49,12 +49,13 @@ images, so nothing is requested twice.
 </progressive-img>
 ```
 
-Slot only images that load `instant`. A slotted image without `src` shows
-its alt text until the element is defined, so leave an `on-visible` element
-empty.
+Slot only images that load `instant`. A slotted final image stays visible
+on top of the placeholder while it loads, and a slotted image without `src`
+shows its alt text, so leave an `on-visible` element empty.
 
 Until the element is defined, the page styles the slotted images. This
-shows the blurred placeholder with the final image on top of it:
+shows the blurred placeholder with the final image on top of it, the same
+as the element does after it is defined:
 
 ```css
 progressive-img:not(:defined) {
